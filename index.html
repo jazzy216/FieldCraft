@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FIELDCRAFT — SOC Operator Curriculum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d0f;
+  --bg2:#101114;
+  --line:rgba(255,255,255,.07);
+  --line2:rgba(255,255,255,.12);
+  --txt:#e4e4e7;
+  --txt2:#a1a1aa;
+  --txt3:#5d5d66;
+  --acc:#3ecf8e;
+  --acc-dim:rgba(62,207,142,.12);
+  --warn:#e0a64e;
+  --bad:#d4685e;
+  --sans:'Geist',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:var(--sans);font-size:15px;line-height:1.6;
+  min-height:100dvh;
+}
+::selection{background:var(--acc-dim);color:var(--acc)}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px) scale(.99)}
+.mono{font-family:var(--mono)}
+.acc{color:var(--acc)}
+
+/* ===== SHELL: asymmetric rail + main ===== */
+.shell{display:grid;grid-template-columns:264px 1fr;min-height:100dvh;max-width:1400px;margin:0 auto}
+.rail{
+  border-right:1px solid var(--line);
+  padding:28px 0 28px 28px;
+  position:sticky;top:0;height:100dvh;overflow-y:auto;
+  scrollbar-width:none;
+}
+.rail::-webkit-scrollbar{display:none}
+.main{padding:28px 36px 96px;min-width:0}
+
+/* brand */
+.brand{margin-bottom:8px}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.brand h1 span{color:var(--acc)}
+.brand p{font-family:var(--mono);font-size:10px;color:var(--txt3);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+
+/* nav */
+.nav{margin:28px 0;display:flex;flex-direction:column}
+.nav button{
+  text-align:left;padding:9px 14px 9px 0;font-size:13.5px;color:var(--txt2);
+  border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;
+  transition:color .2s var(--ease),padding-left .25s var(--ease);
+  margin-right:28px;
+}
+.nav button:first-child{border-top:1px solid var(--line)}
+.nav button:hover{color:var(--txt)}
+.nav button.on{color:var(--acc);padding-left:10px}
+.nav button .k{font-family:var(--mono);font-size:10px;color:var(--txt3)}
+.nav button.on .k{color:var(--acc)}
+
+/* domain index in rail */
+.rail h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt3);margin:22px 0 12px}
+.dlist{display:flex;flex-direction:column;gap:2px;padding-right:28px}
+.dlist button{
+  text-align:left;padding:7px 0;display:flex;align-items:center;gap:10px;
+  font-size:12.5px;color:var(--txt2);transition:color .2s;
+}
+.dlist button:hover,.dlist button.on{color:var(--txt)}
+.dlist .dot{width:5px;height:5px;border-radius:50%;background:var(--txt3);flex-shrink:0;transition:background .3s}
+.dlist button.on .dot{background:var(--acc)}
+.dlist .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlist .pc{font-family:var(--mono);font-size:10px;color:var(--txt3)}
+.dbar{height:2px;background:var(--line);margin:0 28px 0 15px;position:relative;overflow:hidden;border-radius:1px}
+.dbar i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform .8s var(--ease);border-radius:1px}
+
+/* ===== header status strip — hairlines, no cards ===== */
+.statrip{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.statrip>div{padding:18px 20px 16px 0;border-right:1px solid var(--line)}
+.statrip>div:last-child{border-right:none}
+.statrip>div+div{padding-left:20px}
+.statrip .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt3);margin-bottom:6px}
+.statrip .val{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.statrip .sub{font-size:11.5px;color:var(--txt3);margin-top:6px}
+.greet{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.greet em{font-style:normal;color:var(--acc)}
+
+/* section heads */
+.shead{display:flex;align-items:baseline;justify-content:space-between;margin:44px 0 4px}
+.shead h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.shead .mono{font-size:10px;color:var(--txt3);letter-spacing:.12em;text-transform:uppercase}
+
+/* domain rows on overview — divide-y, no boxes */
+.drow{
+  display:grid;grid-template-columns:34px 1fr 220px 90px 32px;align-items:center;gap:16px;
+  padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer;
+  transition:padding-left .25s var(--ease);
+}
+.drow:hover{padding-left:8px}
+.drow .idx{font-family:var(--mono);font-size:11px;color:var(--txt3)}
+.drow .ttl{font-size:14px;font-weight:500}
+.drow .meta{font-size:11.5px;color:var(--txt3);margin-top:1px}
+.drow .barwrap{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.drow .barwrap i{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform .9s var(--ease)}
+.drow .pct{font-family:var(--mono);font-size:12px;color:var(--txt2);text-align:right}
+.drow .arr{color:var(--txt3);transition:transform .25s var(--ease),color .25s}
+.drow:hover .arr{transform:translateX(4px);color:var(--acc)}
+
+/* primary CTA */
+.cta{
+  display:inline-flex;align-items:center;gap:10px;margin-top:26px;
+  background:var(--acc);color:#08110c;font-weight:600;font-size:13.5px;
+  padding:13px 22px;border-radius:8px;letter-spacing:-.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 8px 24px -8px rgba(62,207,142,.35);
+  transition:filter .2s;
+}
+.cta:hover{filter:brightness(1.08)}
+.cta .k{font-family:var(--mono);font-size:10px;opacity:.65;font-weight:500}
+.ghost{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--txt2);
+  padding:12px 16px;border:1px solid var(--line2);border-radius:8px;margin-left:10px;margin-top:26px;
+  transition:border-color .2s,color .2s;
+}
+.ghost:hover{border-color:var(--acc);color:var(--acc)}
+
+/* ===== DRILL ===== */
+.drillwrap{max-width:680px}
+.drillbar{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--txt3);letter-spacing:.1em;text-transform:uppercase;padding:14px 0;border-bottom:1px solid var(--line)}
+.drillbar b{color:var(--txt2);font-weight:500}
+.qprog{height:2px;background:var(--line);position:relative;overflow:hidden}
+.qprog i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transition:transform .4s var(--ease)}
+.card{
+  padding:52px 0 40px;min-height:280px;display:flex;flex-direction:column;justify-content:center;
+  animation:rise .45s var(--ease);
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+.card .q{font-size:21px;font-weight:600;letter-spacing:-.015em;line-height:1.45;max-width:60ch}
+.card .a{
+  margin-top:28px;padding-top:24px;border-top:1px solid var(--line2);
+  font-size:15.5px;color:var(--txt2);line-height:1.7;max-width:62ch;
+  animation:rise .4s var(--ease);
+}
+.card .a strong{color:var(--txt);font-weight:600}
+.card .a code{font-family:var(--mono);font-size:13px;color:var(--acc);background:var(--acc-dim);padding:1px 6px;border-radius:4px}
+.reveal{
+  margin-top:34px;align-self:flex-start;
+  border:1px solid var(--line2);border-radius:8px;padding:12px 20px;font-size:13px;color:var(--txt2);
+  transition:border-color .2s,color .2s;
+}
+.reveal:hover{border-color:var(--acc);color:var(--acc)}
+.reveal .k{font-family:var(--mono);font-size:10px;color:var(--txt3);margin-left:8px}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin-top:34px}
+.grades button{background:var(--bg2);padding:14px 8px;text-align:center;transition:background .2s}
+.grades button:hover{background:#16181c}
+.grades .g{font-size:13px;font-weight:600}
+.grades .t{font-family:var(--mono);font-size:9.5px;color:var(--txt3);margin-top:3px;letter-spacing:.06em}
+.grades button:nth-child(1) .g{color:var(--bad)}
+.grades button:nth-child(2) .g{color:var(--warn)}
+.grades button:nth-child(3) .g{color:var(--txt)}
+.grades button:nth-child(4) .g{color:var(--acc)}
+
+/* ===== SCENARIOS ===== */
+.scen{max-width:680px;animation:rise .45s var(--ease)}
+.scen .sit{
+  font-size:15px;color:var(--txt2);line-height:1.75;border-left:2px solid var(--acc);
+  padding:4px 0 4px 20px;margin:30px 0 26px;
+}
+.scen .ask{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-bottom:22px}
+.opts{display:flex;flex-direction:column}
+.opts button{
+  text-align:left;padding:15px 16px 15px 0;border-bottom:1px solid var(--line);
+  font-size:14px;color:var(--txt2);display:flex;gap:14px;align-items:baseline;
+  transition:color .2s,padding-left .25s var(--ease);
+}
+.opts button:first-child{border-top:1px solid var(--line)}
+.opts button:hover:not(:disabled){color:var(--txt);padding-left:8px}
+.opts .ltr{font-family:var(--mono);font-size:11px;color:var(--txt3);flex-shrink:0}
+.opts button.right{color:var(--acc)}
+.opts button.right .ltr{color:var(--acc)}
+.opts button.wrong{color:var(--bad);opacity:.85}
+.opts button.wrong .ltr{color:var(--bad)}
+.opts button:disabled{cursor:default}
+.expl{
+  margin-top:26px;padding:20px 22px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;font-size:14px;color:var(--txt2);line-height:1.7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  animation:rise .4s var(--ease);
+}
+.expl b{color:var(--txt)}
+.expl .vh{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:8px}
+
+/* ===== BRIEFS ===== */
+.brief{max-width:66ch;animation:rise .45s var(--ease)}
+.brief h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:38px 0 6px}
+.brief .sub{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt3);margin-bottom:20px}
+.brief p{color:var(--txt2);margin-bottom:14px;font-size:15px}
+.brief p strong{color:var(--txt)}
+.brief .mm{
+  border-left:2px solid var(--acc);padding:2px 0 2px 18px;margin:22px 0;
+  font-size:15px;color:var(--txt);
+}
+.brief .mm .vh{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:6px}
+.brief ul{list-style:none;margin:16px 0}
+.brief li{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--txt2);display:flex;gap:14px}
+.brief li:first-child{border-top:1px solid var(--line)}
+.brief li .n{font-family:var(--mono);font-size:10.5px;color:var(--acc);flex-shrink:0;padding-top:2px}
+.brief li b{color:var(--txt);font-weight:600}
+.brief code{font-family:var(--mono);font-size:12.5px;color:var(--acc);background:var(--acc-dim);padding:1px 6px;border-radius:4px}
+
+/* chips for domain filter */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
+.chips button{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:7px 13px;
+  border:1px solid var(--line2);border-radius:99px;color:var(--txt3);transition:all .2s;
+  white-space:nowrap;
+}
+.chips button:hover{color:var(--txt2);border-color:var(--txt3)}
+.chips button.on{color:var(--acc);border-color:var(--acc);background:var(--acc-dim)}
+
+/* empty / done states */
+.empty{padding:80px 0;max-width:560px}
+.empty .big{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.empty .big em{font-style:normal;color:var(--acc)}
+.empty p{color:var(--txt2);margin-top:14px;font-size:15px}
+.empty .mono{display:block;font-size:10px;color:var(--txt3);letter-spacing:.16em;text-transform:uppercase;margin-bottom:18px}
+
+/* footer utils */
+.utils{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.utils button,.utils label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);transition:color .2s;cursor:pointer}
+.utils button:hover,.utils label:hover{color:var(--acc)}
+.utils .sp{flex:1}
+.utils .sig{font-family:var(--mono);font-size:10px;color:var(--txt3);letter-spacing:.12em}
+.utils .sig span{color:var(--acc)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--bg2);border:1px solid var(--line2);border-radius:8px;
+  padding:11px 20px;font-family:var(--mono);font-size:11.5px;color:var(--txt);
+  transition:transform .4s var(--ease);z-index:50;
+  box-shadow:0 12px 32px -8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.hide{display:none!important}
+
+/* ===== MOBILE ===== */
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .rail{
+    position:sticky;top:0;height:auto;border-right:none;border-bottom:1px solid var(--line);
+    padding:16px 20px 0;background:rgba(12,13,15,.92);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);z-index:20;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+  .nav{flex-direction:row;margin:10px 0 0;overflow-x:auto;scrollbar-width:none;gap:4px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{border:none!important;padding:10px 14px 12px;white-space:nowrap;margin:0;font-size:13px}
+  .nav button.on{padding-left:14px;box-shadow:inset 0 -2px 0 var(--acc)}
+  .nav button .k{display:none}
+  .rail h3,.dlist,.dbar{display:none}
+  .main{padding:22px 20px 80px}
+  .statrip{grid-template-columns:1fr 1fr;border-left:none}
+  .statrip>div{padding:14px 14px 12px 0}
+  .statrip>div:nth-child(1){grid-column:1/-1;border-right:none;border-bottom:1px solid var(--line)}
+  .statrip>div:nth-child(2){padding-left:0}
+  .statrip>div:nth-child(4){display:none}
+  .statrip .val{font-size:24px}
+  .greet{font-size:18px}
+  .drow{grid-template-columns:1fr 60px;gap:8px}
+  .drow .idx,.drow .barwrap,.drow .arr{display:none}
+  .grades .t{display:none}
+  .card .q{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <h1>FIELD<span>CRAFT</span></h1>
+      <p>SOC Operator Curriculum · DFS-TRN-01</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <h3>Domains</h3>
+    <div class="dlist" id="dlist"></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json" class="hide">
+<script>
+/* ================= CURRICULUM DATA =================
+   Built from the job listing's qualifications list.
+   Each domain: brief (concept), cards (recall), scenarios (judgement). */
+const DOMAINS = [
+{
+  id:"vuln", name:"Vulnerability Management", tag:"VULN",
+  blurb:"The full lifecycle: discover, score, prioritize, remediate, verify. Plus the scanners and Vuls tooling that feed it.",
+  brief:{
+    title:"Vulnerability Management",
+    sub:"Lifecycle · Scanning · Prioritization",
+    body:[
+      ["p","<strong>Vulnerability management is a continuous loop, not a scan.</strong> The five stages: <code>discover</code> assets, <code>scan</code> for known CVEs, <code>prioritize</code> by real risk, <code>remediate</code> (patch/mitigate/accept), then <code>verify</code> with a re-scan. A scan that nobody acts on is theater."],
+      ["mm","Scanning tells you what *could* be exploited. Prioritization tells you what *will* be. The gap between them is where every breach lives.","KEY DISTINCTION"],
+      ["p","<strong>Scanners</strong> like Nessus, Qualys, OpenVAS, and Rapid7 do authenticated or unauthenticated checks against a CVE database. <strong>Vuls</strong> is an agentless, open-source scanner (Go) that pulls from NVD/OVAL — popular because it scans Linux/cloud hosts without installing agents."],
+      ["p","CVE = the unique ID (CVE-2024-XXXXX). <strong>CVSS</strong> = the 0–10 severity score. But CVSS alone over-prioritizes. Layer on <strong>EPSS</strong> (probability it'll be exploited in 30 days) and <strong>CISA KEV</strong> (proof it's being exploited <em>right now</em>) to cut a 10,000-finding report down to the 40 that matter."],
+      ["list",[
+        ["Authenticated scan","Logs into the host — sees installed versions, missing patches. Far more accurate, fewer false positives."],
+        ["Unauthenticated scan","Probes from outside — sees what an attacker sees, but guesses at versions (banner grabbing)."],
+        ["False positive","Scanner flags a vuln that isn't exploitable (backported patch, compensating control). Validate before you escalate."],
+        ["Remediation vs mitigation","Remediation = fix the root cause (patch). Mitigation = reduce risk without fixing (WAF rule, segmentation, disable feature)."]
+      ]],
+      ["mm","Patch what's <strong>exploitable + exposed + exploited</strong>. KEV-listed and internet-facing jumps the queue past a 'critical' CVSS on an air-gapped box.","PRIORITIZATION RULE"]
+    ]
+  },
+  cards:[
+    ["What are the five stages of the vulnerability management lifecycle?","<strong>Discover → Scan → Prioritize → Remediate → Verify.</strong> It's a continuous loop — the verify re-scan feeds the next discovery cycle. Skipping prioritize or verify is the most common org failure."],
+    ["What's the difference between CVE, CVSS, and EPSS?","<strong>CVE</strong> is the unique identifier for a specific flaw. <strong>CVSS</strong> (0–10) scores its theoretical severity. <strong>EPSS</strong> predicts the probability it'll actually be exploited in the next 30 days. Use all three together — CVSS alone over-prioritizes."],
+    ["What is CISA KEV and why does it override CVSS?","The <strong>Known Exploited Vulnerabilities</strong> catalog — a list of CVEs with confirmed active exploitation in the wild. A KEV-listed vuln is being weaponized <em>now</em>, so it jumps the patch queue regardless of its CVSS number."],
+    ["What is Vuls?","An <strong>agentless, open-source vulnerability scanner</strong> written in Go. It checks Linux/FreeBSD/cloud hosts against NVD and OVAL databases without installing agents — making it popular for scanning fleets you can't put software on."],
+    ["Authenticated vs unauthenticated scan — when does each matter?","<strong>Authenticated</strong> logs in and reads installed versions/patch state — accurate, low false-positive, best for internal posture. <strong>Unauthenticated</strong> probes from outside like an attacker — shows your real external exposure but guesses versions."],
+    ["What's the difference between remediation and mitigation?","<strong>Remediation</strong> fixes the root cause (apply the patch). <strong>Mitigation</strong> reduces risk without fixing it (segment the host, add a WAF rule, disable the vulnerable feature). Mitigation buys time when you can't patch immediately."],
+    ["A scanner flagged 8,000 vulns. How do you avoid drowning?","Filter by <strong>exploitability + exposure</strong>: cross-reference CISA KEV (actively exploited), EPSS (likely to be), and internet-facing assets. That typically collapses thousands of findings into a few dozen that actually carry risk."],
+    ["Why validate findings before escalating?","Scanners produce <strong>false positives</strong> — flagged vulns that aren't exploitable due to backported patches, compensating controls, or version mis-detection. Escalating unvalidated noise burns analyst trust and remediation bandwidth."]
+  ],
+  scenarios:[
+    {
+      sit:"Your weekly Qualys scan returns a CVSS 9.8 'critical' on an internal print server with no internet exposure, and a CVSS 6.5 'medium' on your public-facing customer portal. The medium is listed in CISA KEV.",
+      ask:"Which do you patch first this sprint?",
+      opts:[
+        "The 9.8 — always patch by CVSS score, highest first",
+        "The 6.5 medium — it's KEV-listed and internet-facing",
+        "Both equally, CVSS and KEV cancel out",
+        "Neither until you get formal change approval for both"
+      ],
+      right:1,
+      expl:"<b>KEV + internet-facing beats raw CVSS.</b> A 9.8 on an internal, non-exposed print server has a low realistic attack path. A KEV-listed medium on a public portal is <em>proven to be exploited in the wild</em> and reachable by anyone. Real-world risk = severity × exploitability × exposure, not severity alone."
+    },
+    {
+      sit:"A developer pushes back on a vuln ticket: 'That CVE doesn't apply — we backported the security fix from our distro, the version banner just looks old.'",
+      ask:"What's the correct analyst move?",
+      opts:[
+        "Close the ticket — the developer knows their system",
+        "Re-scan with an authenticated scan to verify actual patch state",
+        "Escalate to management for refusing to patch",
+        "Leave it open and re-scan next quarter"
+      ],
+      right:1,
+      expl:"<b>This is a classic false positive from version banner detection.</b> Unauthenticated scans guess versions from banners; backported patches keep the old version string but fix the flaw. An <em>authenticated</em> scan reads the real patch state and resolves the dispute with evidence — not authority."
+    }
+  ]
+},
+{
+  id:"ids", name:"Intrusion Detection & IDS", tag:"IDS",
+  blurb:"Reading IDS/IPS output, separating signal from noise, and knowing signature vs anomaly detection cold.",
+  brief:{
+    title:"Intrusion Detection Analysis",
+    sub:"IDS / IPS · Signatures · Anomaly",
+    body:[
+      ["p","<strong>An IDS detects and alerts. An IPS detects and blocks.</strong> Same engine, different placement: IDS sits out-of-band on a tap/SPAN port (passive), IPS sits inline in the traffic path (active, can drop packets). Inline means an IPS false-positive can break production — so tuning matters more."],
+      ["mm","Detection without tuning is a denial-of-service against your own analysts. The signal is buried in noise you generated.","CORE TRUTH"],
+      ["p","<strong>Two detection philosophies.</strong> <code>Signature-based</code> (Snort, Suricata rules) matches known-bad patterns — fast, precise, but blind to anything novel. <code>Anomaly-based</code> learns a baseline of 'normal' and flags deviations — can catch zero-days but generates more false positives and needs a clean training period."],
+      ["list",[
+        ["True positive","Real attack, correctly alerted. The goal."],
+        ["False positive","Benign traffic flagged as attack. The #1 time-sink — too many and analysts start ignoring the console (alert fatigue)."],
+        ["False negative","Real attack that slipped through silently. The most dangerous outcome — you don't know what you missed."],
+        ["True negative","Benign traffic correctly ignored. Invisible but most of the work."]
+      ]],
+      ["p","Tools you'll name: <strong>Snort</strong> and <strong>Suricata</strong> (open-source IDS/IPS engines, rule-driven), <strong>Zeek</strong> (network metadata/protocol logging, not signature-matching). NIDS = network-based (watches traffic). HIDS = host-based (watches one machine's logs/files, e.g. OSSEC/Wazuh)."],
+      ["mm","Triage order: Is the alert real? (validate). Is it relevant? (does the targeted service exist here?). Did it succeed? (look for the response, not just the request).","TRIAGE LOGIC"]
+    ]
+  },
+  cards:[
+    ["IDS vs IPS — the one-line difference?","<strong>IDS detects and alerts (passive, out-of-band).</strong> <strong>IPS detects and blocks (active, inline).</strong> An IPS sits in the traffic path and can drop packets, so its false positives can break production — making tuning critical."],
+    ["Signature-based vs anomaly-based detection?","<strong>Signature</strong> matches known-bad patterns (Snort/Suricata rules) — fast and precise but blind to novel attacks. <strong>Anomaly</strong> learns a 'normal' baseline and flags deviations — can catch zero-days but produces more false positives."],
+    ["Define false positive vs false negative, and which is worse.","<strong>False positive</strong> = benign traffic flagged as attack (causes alert fatigue). <strong>False negative</strong> = a real attack that went undetected. The false negative is more dangerous — you don't even know you missed it."],
+    ["What is alert fatigue and why does it cause breaches?","When too many false positives train analysts to ignore the console, <strong>real alerts get dismissed in the noise</strong>. Target (2013) and many breaches had the alert fire — humans tuned it out. Tuning is a security control, not housekeeping."],
+    ["NIDS vs HIDS?","<strong>NIDS</strong> (network IDS) watches traffic across a segment from a tap/SPAN port. <strong>HIDS</strong> (host IDS, e.g. Wazuh/OSSEC) watches a single machine's logs, files, and processes. You want both — network for breadth, host for depth."],
+    ["What does Zeek do that Snort doesn't?","<strong>Zeek</strong> generates rich network <em>metadata and protocol logs</em> (every connection, DNS query, TLS handshake) rather than signature-matching for attacks. It's an investigation/visibility tool; Snort/Suricata are detection engines. They're complementary."],
+    ["An IDS alert fires. What three questions triage it?","<strong>(1) Is it real?</strong> — validate it's not a false positive. <strong>(2) Is it relevant?</strong> — does the targeted service even exist here? <strong>(3) Did it succeed?</strong> — look for the server's response, not just the attacker's request."]
+  ],
+  scenarios:[
+    {
+      sit:"Your Suricata IDS fires 400 alerts/hour for 'ET SCAN Potential SSH Scan' against your edge firewall. All are from random internet IPs hitting port 22, which the firewall drops. Analysts are starting to mute the rule.",
+      ask:"Best response?",
+      opts:[
+        "Mute the rule — it's clearly all noise",
+        "Tune the rule to suppress drops at the perimeter, keep alerting on internal-to-internal SSH scans",
+        "Open an incident for each source IP",
+        "Switch the IDS to anomaly-based detection instead"
+      ],
+      right:1,
+      expl:"<b>Tune, don't mute.</b> Internet background scanning hitting a closed/dropped port is expected noise. But muting the rule entirely creates a <em>false negative</em> blind spot — you'd miss the dangerous version: an internal host scanning other internal hosts for SSH (lateral movement). Suppress the benign perimeter case, preserve detection where it counts."
+    },
+    {
+      sit:"You're deploying a new IPS inline in front of a payment-processing application. The vendor offers two modes: full block on all signature matches immediately, or alert-only for 30 days first.",
+      ask:"Which do you choose for go-live?",
+      opts:[
+        "Full block immediately — security first, no exceptions",
+        "Alert-only for 30 days to build a false-positive baseline, then enable blocking on tuned rules",
+        "Skip the IPS, use a passive IDS so nothing breaks",
+        "Full block but only during business hours"
+      ],
+      right:1,
+      expl:"<b>Inline blocking on an untuned ruleset can take down production.</b> Running alert-only first lets you identify which signatures false-positive on <em>your</em> legitimate traffic before they start dropping payment packets. You enable blocking incrementally on validated rules. This is standard IPS deployment hygiene — security that breaks revenue doesn't survive."
+    }
+  ]
+},
+{
+  id:"ir", name:"Incident Response", tag:"IR",
+  blurb:"Incident response implementation: the NIST/SANS phases, containment strategy, and threat response protocols you execute under pressure.",
+  brief:{
+    title:"Incident Response",
+    sub:"NIST Lifecycle · Containment · Protocols",
+    body:[
+      ["p","<strong>Memorize the lifecycle — it's the spine of every IR question.</strong> NIST 800-61 has four phases; SANS splits it into six. Map them: <code>Preparation</code> → <code>Detection & Analysis</code> → <code>Containment, Eradication & Recovery</code> → <code>Post-Incident Activity</code>. SANS breaks the middle out as Identification / Containment / Eradication / Recovery / Lessons Learned."],
+      ["mm","Containment comes before eradication. You stop the bleeding before you clean the wound. Analysts who jump straight to 'wipe the box' destroy the evidence and tip off the attacker.","SEQUENCE LAW"],
+      ["list",[
+        ["Preparation","Playbooks, tooling, contacts, backups — done <em>before</em> the incident. 80% of good IR is preparation."],
+        ["Detection & Analysis","Confirm it's real, determine scope, classify severity. Answer: what, where, how far?"],
+        ["Containment","Stop spread. Short-term (isolate the host) then long-term (rebuild clean, segment). Preserve evidence."],
+        ["Eradication","Remove the root cause — malware, accounts, persistence mechanisms — from all affected systems."],
+        ["Recovery","Restore to production, monitor closely for re-infection. Validate before declaring clean."],
+        ["Lessons Learned","The step everyone skips and the one that prevents repeats. Blameless review within ~2 weeks."]
+      ]],
+      ["p","<strong>Containment strategy is a judgement call.</strong> Isolating a host immediately stops spread but tips the attacker and kills evidence. Sometimes you <em>watch</em> a contained-but-live attacker to map their full footprint before pulling the plug. Document a decision trail either way — incidents become legal records."],
+      ["mm","Chain of custody: timestamp everything, hash your evidence, log who touched what. An incident you can't prove is an incident you can't prosecute.","EVIDENCE RULE"]
+    ]
+  },
+  cards:[
+    ["Name the four NIST 800-61 incident response phases in order.","<strong>Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity.</strong> SANS expands the middle into six steps (adds Identification, Lessons Learned as discrete phases)."],
+    ["Why must containment come before eradication?","You <strong>stop the spread before removing the threat</strong>. Jumping straight to wiping a host destroys forensic evidence, tips off the attacker, and may miss persistence on other systems you haven't scoped yet. Contain → understand → eradicate."],
+    ["What's the difference between short-term and long-term containment?","<strong>Short-term</strong> = immediate isolation (pull the host off the network) to stop active damage. <strong>Long-term</strong> = sustainable controls (rebuild clean, re-segment, temporary patches) that let business continue while you eradicate."],
+    ["What happens in the Lessons Learned phase, and why is it skipped?","A <strong>blameless post-incident review</strong> (ideally within ~2 weeks) capturing what happened, what worked, and what to fix. It's skipped because the fire's out and everyone's exhausted — yet it's the single step that prevents the same incident recurring."],
+    ["When might you delay isolating a compromised host?","When <strong>immediate isolation would destroy intel</strong>. Watching a contained-but-monitored attacker can reveal their full footprint, persistence, and objectives. This is a deliberate risk decision — documented, time-boxed, and only when spread is controllable."],
+    ["What is chain of custody and why does it matter in IR?","A <strong>documented, tamper-evident trail of who handled evidence, when, and how</strong> — with timestamps and cryptographic hashes. Without it, forensic evidence is inadmissible and the incident can't support legal or HR action."],
+    ["What does 'Preparation' actually include?","Playbooks, escalation contacts, IR tooling, tested backups, defined roles, and tabletop exercises — <strong>everything done before an incident hits</strong>. The quality of your response is capped by the quality of your preparation."]
+  ],
+  scenarios:[
+    {
+      sit:"At 2 AM a server starts beaconing to a known C2 domain. It's a database server holding production records. You have console access. Your gut says 'pull it offline now.'",
+      ask:"What's the disciplined first move?",
+      opts:[
+        "Immediately shut the server down to stop the beacon",
+        "Isolate it from the network (not power-off), preserve memory/disk state, then analyze scope",
+        "Reimage it from backup right away to restore service",
+        "Watch it for a week to learn the attacker's full plan"
+      ],
+      right:1,
+      expl:"<b>Network-isolate, don't power-off.</b> Pulling the network cable / quarantining the host stops the beacon and lateral movement <em>while preserving volatile memory</em> (running processes, injected code, encryption keys) that a shutdown would wipe. Reimaging first destroys all evidence and may not catch persistence elsewhere. Containment precedes eradication."
+    },
+    {
+      sit:"You've eradicated malware from 12 endpoints and restored them. Two days later, three of them re-infect with the same strain.",
+      ask:"What did the IR process most likely miss?",
+      opts:[
+        "The recovery step — backups were bad",
+        "Eradication was incomplete — a persistence mechanism or patient-zero source was missed during scoping",
+        "Detection — the IDS rule is wrong",
+        "Nothing, re-infection is normal and unavoidable"
+      ],
+      right:1,
+      expl:"<b>Re-infection signals incomplete scoping/eradication.</b> If the same strain returns, either the original infection vector is still open (unpatched vuln, phishing still landing), a persistence mechanism survived (scheduled task, registry run-key, rogue account), or you never identified patient zero. This is exactly why eradication must follow thorough scope analysis — and why recovery includes heightened monitoring."
+    }
+  ]
+},
+{
+  id:"edr", name:"EDR & Endpoint Security", tag:"EDR",
+  blurb:"Endpoint Detection and Response plus endpoint security broadly: what EDR sees that AV can't, telemetry, isolation, and response actions.",
+  brief:{
+    title:"EDR & Endpoint Security",
+    sub:"Telemetry · Behavior · Response Actions",
+    body:[
+      ["p","<strong>EDR is what AV grew into.</strong> Traditional antivirus matches file signatures — it asks 'is this file known-bad?' EDR records <em>behavior</em>: process trees, command lines, network connections, file/registry changes — and asks 'is this <em>activity</em> malicious?' That's how it catches fileless attacks and living-off-the-land techniques AV is blind to."],
+      ["mm","Signature AV catches known malware. EDR catches malicious behavior — even from a legitimate signed binary like PowerShell or certutil being abused.","WHY EDR EXISTS"],
+      ["list",[
+        ["Telemetry","Continuous endpoint event stream: process creation, network, file, registry, auth. The raw material for detection and hunting."],
+        ["Detection","Behavioral analytics + threat intel flag suspicious chains (e.g. Word → PowerShell → encoded command → outbound connection)."],
+        ["Response","The 'R' — analyst actions: <code>isolate host</code> (network quarantine), <code>kill process</code>, <code>delete file</code>, <code>roll back changes</code>, all remotely."],
+        ["Threat hunting","Proactively querying telemetry for attacker patterns <em>before</em> an alert fires."]
+      ]],
+      ["p","<strong>Network isolation is EDR's killer feature.</strong> One click quarantines an endpoint from the whole network <em>except</em> the EDR console — so you can investigate and respond while the host can't spread. This is faster and cleaner than dispatching someone to pull a cable."],
+      ["p","Name the players: <strong>CrowdStrike Falcon, Microsoft Defender for Endpoint, SentinelOne, Carbon Black</strong>. <strong>XDR</strong> extends EDR by correlating endpoint telemetry with email, identity, and cloud signals into one timeline. <strong>MDR</strong> = the same capability delivered as a managed (human-staffed) service."],
+      ["mm","EDR maps cleanly to MITRE ATT&CK. When an alert cites a technique like T1059 (Command & Scripting), you can name the tactic, the technique, and the expected next step.","FRAMEWORK TIE-IN"]
+    ]
+  },
+  cards:[
+    ["What does EDR detect that signature-based antivirus cannot?","<strong>Behavior, not just files.</strong> EDR records process trees, command lines, and network/registry activity — so it catches <em>fileless</em> and <em>living-off-the-land</em> attacks (abusing PowerShell, certutil, WMI) that have no malicious file for AV to signature-match."],
+    ["What is the 'R' in EDR — name three response actions.","<strong>Response</strong> — analyst actions taken remotely from the console: <strong>isolate the host</strong> (network quarantine), <strong>kill a process</strong>, <strong>delete/quarantine a file</strong>, and roll back changes. The defining capability that separates EDR from passive detection."],
+    ["What is network isolation / host containment in EDR?","One-click <strong>quarantine of an endpoint from the entire network except the EDR console</strong>. It stops lateral movement and C2 instantly while still letting you investigate and run response actions remotely — no physical cable-pull needed."],
+    ["EDR vs XDR vs MDR?","<strong>EDR</strong> = endpoint telemetry + response. <strong>XDR</strong> = correlates endpoint with email, identity, and cloud signals into one timeline. <strong>MDR</strong> = managed detection & response — the capability delivered as a human-staffed service. EDR is a tool; MDR is a service."],
+    ["What is endpoint telemetry and why does it matter?","The continuous stream of endpoint events — <strong>process creation, network connections, file changes, registry edits, authentications</strong>. It's the raw material for both real-time detection and retrospective threat hunting; without it you're blind to what actually happened on a host."],
+    ["What is 'living off the land' and why is it hard to catch?","Attackers using <strong>legitimate, signed system tools</strong> (PowerShell, WMI, certutil, PsExec) instead of malware. There's no malicious file to signature, so detection requires watching <em>how</em> those tools are used — exactly what EDR behavioral analytics does."],
+    ["How does EDR relate to MITRE ATT&CK?","ATT&CK is the <strong>shared vocabulary of attacker tactics and techniques</strong>. EDR detections map to technique IDs (e.g. T1059 Command & Scripting), so you can name the tactic, predict the next step in the kill chain, and communicate precisely across the team."]
+  ],
+  scenarios:[
+    {
+      sit:"Your EDR alerts: WINWORD.EXE spawned powershell.exe, which ran a base64-encoded command that opened an outbound connection to an unfamiliar IP. The user says they 'just opened an invoice.'",
+      ask:"What's the immediate response action?",
+      opts:[
+        "Tell the user to close Word and run a full AV scan",
+        "Isolate the host via EDR, then investigate the process tree and outbound destination",
+        "Block the IP at the firewall and move on",
+        "Wait to see if the EDR auto-remediates"
+      ],
+      right:1,
+      expl:"<b>Office → PowerShell → encoded command → outbound is a textbook macro-malware chain.</b> Isolate the host first — EDR network containment stops the C2/lateral movement instantly while keeping your console access. Then walk the process tree to scope it. An AV scan won't catch this (no malicious file), and firewall-blocking one IP ignores that the host is already compromised."
+    },
+    {
+      sit:"Leadership asks why they should pay for EDR when every machine already runs Microsoft Defender Antivirus and 'nothing's gotten through.'",
+      ask:"What's the strongest accurate answer?",
+      opts:[
+        "EDR is just newer antivirus, it catches more virus signatures",
+        "AV answers 'is this file known-bad?'; EDR records behavior and gives you visibility plus remote response when something does get through",
+        "Defender is unreliable and should be removed",
+        "EDR isn't worth it if AV hasn't failed yet"
+      ],
+      right:1,
+      expl:"<b>They solve different problems.</b> AV is prevention against <em>known</em> bad files. EDR assumes prevention will eventually fail and provides the <em>visibility and response</em> to detect behavior, scope the blast radius, and contain remotely. 'Nothing's gotten through' usually means 'we have no way to see what got through' — which is precisely the gap EDR closes."
+    }
+  ]
+},
+{
+  id:"siem", name:"Log Analysis & SIEM", tag:"LOGS",
+  blurb:"Log analysis tools and the SIEM workflow: aggregation, correlation, query languages, and turning raw events into detections.",
+  brief:{
+    title:"Log Analysis & SIEM",
+    sub:"Aggregation · Correlation · Queries",
+    body:[
+      ["p","<strong>A SIEM is the SOC's nervous system.</strong> It aggregates logs from everywhere — firewalls, endpoints, AD, cloud, apps — <em>normalizes</em> them into a common schema, <em>correlates</em> across sources, and <em>alerts</em> on rules. The value isn't storage; it's seeing a pattern no single log source could show alone."],
+      ["mm","One failed login is noise. 200 failed logins across 50 accounts from one IP, then one success — that's a password spray. Only correlation reveals it.","WHY CORRELATION WINS"],
+      ["list",[
+        ["Collection","Agents/forwarders ship logs in. Garbage in = garbage detections; log source coverage is everything."],
+        ["Normalization","Map vendor-specific fields to a common schema (src_ip, user, action) so you can query across them."],
+        ["Correlation","Rules join events across sources/time: 'failed logins + new geo + privilege change within 10 min.'"],
+        ["Alerting & dashboards","Fire on rule matches; visualize trends; feed the analyst queue."]
+      ]],
+      ["p","<strong>Know the tools and their query languages.</strong> Splunk (SPL), Microsoft Sentinel + Defender (KQL — Kusto Query Language), Elastic/ELK (KQL/Lucene + Kibana), QRadar, LogRhythm. Modern stacks pair SIEM with <strong>SOAR</strong> for automated playbook response. Learning <em>one</em> query language deeply transfers to the rest."],
+      ["p","<strong>Log retention is both detection and compliance.</strong> You can't investigate what you didn't keep. HIPAA, PCI-DSS, and SOC 2 all mandate minimum retention windows — and breaches are often discovered months later (dwell time), so short retention blinds your investigation."],
+      ["mm","Tune for fidelity, not volume. A SIEM drowning in low-value logs costs more and detects less. Ingest what answers a detection question; drop the rest.","INGEST DISCIPLINE"]
+    ]
+  },
+  cards:[
+    ["What three things does a SIEM do that raw logs can't?","<strong>Aggregate</strong> (centralize logs from every source), <strong>normalize</strong> (map different vendors' fields to one schema), and <strong>correlate</strong> (join events across sources and time). Correlation is the payoff — it reveals attack patterns invisible in any single log."],
+    ["Why is correlation the core value of a SIEM?","A single event is ambiguous. <strong>Joined events tell a story</strong>: failed logins + impossible-travel geo + a privilege escalation within minutes = a compromised account. No individual log source can see that chain — only cross-source correlation can."],
+    ["Name SIEM platforms and their query languages.","<strong>Splunk → SPL</strong>. <strong>Microsoft Sentinel/Defender → KQL (Kusto)</strong>. <strong>Elastic/ELK → KQL/Lucene + Kibana</strong>. Also QRadar and LogRhythm. Learning one query language deeply transfers conceptually to the others."],
+    ["What is log normalization and why does it matter?","Mapping each vendor's unique field names to a <strong>common schema</strong> (e.g. everything's source IP becomes <code>src_ip</code>). Without it you can't write one correlation rule that spans a firewall, an endpoint, and a cloud log — you'd need a different query per source."],
+    ["What is SOAR and how does it relate to SIEM?","<strong>Security Orchestration, Automation & Response</strong> — it sits on top of the SIEM and runs <em>playbooks</em> automatically (enrich an alert, isolate a host, open a ticket). SIEM detects; SOAR responds at machine speed for repeatable actions."],
+    ["Why does log retention affect both security and compliance?","<strong>You can't investigate what you didn't keep.</strong> Breaches are often found months after intrusion (long dwell time), so short retention blinds forensics. Separately, HIPAA, PCI-DSS, and SOC 2 mandate minimum retention windows by law/standard."],
+    ["What does 'garbage in, garbage out' mean for a SIEM?","Detection quality is capped by <strong>log source coverage and quality</strong>. If a critical system doesn't forward logs, or fields are malformed, no rule can detect attacks against it. Onboarding and validating log sources is foundational SOC work, not setup-and-forget."]
+  ],
+  scenarios:[
+    {
+      sit:"In Splunk you need to find every account that had 10+ failed logins followed by a successful login from the same source IP within 5 minutes — a password-spray success pattern.",
+      ask:"Which capability are you fundamentally relying on?",
+      opts:[
+        "Log storage volume",
+        "Cross-event correlation over a time window across normalized fields",
+        "The dashboard color scheme",
+        "Real-time blocking by the SIEM"
+      ],
+      right:1,
+      expl:"<b>This is correlation, the defining SIEM capability.</b> You're joining multiple events (failures + a success), grouping by a shared key (source IP / account), and bounding them in time (5-minute window) — only possible because the logs were normalized to common fields. A SIEM that just stored logs couldn't answer this; the query language (SPL here) expresses the correlation logic."
+    },
+    {
+      sit:"Your SIEM license is metered by daily ingest volume and you're over budget. 60% of your volume is verbose debug logs from a dev application that has never produced a detection.",
+      ask:"Best move?",
+      opts:[
+        "Ingest everything regardless of cost — more data is always safer",
+        "Filter the no-value debug logs at the forwarder; keep ingest focused on detection-relevant sources",
+        "Cut your retention window in half to save money",
+        "Stop ingesting endpoint logs since those are high-volume"
+      ],
+      right:1,
+      expl:"<b>Ingest discipline beats hoarding.</b> A SIEM drowning in zero-value debug logs costs more and detects no better — and risks pushing out room/budget for logs that <em>do</em> answer detection questions. Filter low-fidelity sources at the forwarder. Note the trap answers: cutting retention or dropping endpoint logs sacrifices actual detection and compliance value to fix a problem caused by noise."
+    }
+  ]
+},
+{
+  id:"iam", name:"Identity, AD & Azure AD", tag:"IAM",
+  blurb:"Active Directory and Azure AD (Entra ID) management plus authentication: how identity works, where it breaks, and the attacks against it.",
+  brief:{
+    title:"Identity, AD & Authentication",
+    sub:"Active Directory · Entra ID · AuthN/AuthZ",
+    body:[
+      ["p","<strong>Identity is the new perimeter.</strong> In a VUMC-style environment, on-prem <strong>Active Directory</strong> (Kerberos/LDAP, domain controllers, GPO) usually federates with <strong>Azure AD / Entra ID</strong> (cloud identity, OAuth/SAML/OIDC, Conditional Access). Most modern breaches are an identity compromise, not a malware drop."],
+      ["mm","Authentication = <em>who are you</em>. Authorization = <em>what are you allowed to do</em>. Conflating them is the most common identity mistake — and the gap MFA can't close if permissions are wrong.","THE CORE PAIR"],
+      ["list",[
+        ["AuthN (authentication)","Proving identity: passwords, MFA, certificates, biometrics, FIDO2 keys."],
+        ["AuthZ (authorization)","Granting access after identity is proven: RBAC, group membership, least privilege."],
+        ["MFA","Two+ factors from different categories: <em>something you know</em> (password), <em>have</em> (token/phone), <em>are</em> (biometric). Stops most credential-stuffing."],
+        ["SSO","One authentication, many apps — via SAML/OIDC. Convenient, but a compromised SSO identity unlocks everything, so protect it hard."],
+        ["Conditional Access","Entra policies that gate login on context: device compliance, location, risk score — 'allow only from managed devices' etc."]
+      ]],
+      ["p","<strong>Know the marquee AD/identity attacks.</strong> <code>Kerberoasting</code> (crack service-account tickets offline), <code>Pass-the-Hash</code> (reuse a stolen NTLM hash without the password), <code>Golden Ticket</code> (forge Kerberos TGTs after compromising the KRBTGT account), <code>password spray</code> (one common password across many accounts to dodge lockout), and <code>MFA fatigue</code> (spam push prompts until the user taps approve)."],
+      ["mm","Least privilege + MFA + Conditional Access is the defensive triad. Most identity breaches succeed because one of the three was missing on the account that mattered.","DEFENSE TRIAD"]
+    ]
+  },
+  cards:[
+    ["Authentication vs authorization — define both precisely.","<strong>Authentication (AuthN)</strong> = proving <em>who you are</em> (password + MFA). <strong>Authorization (AuthZ)</strong> = determining <em>what you're allowed to do</em> once proven (RBAC, group membership). MFA strengthens AuthN but does nothing if AuthZ grants too much."],
+    ["What are the three MFA factor categories?","<strong>Something you know</strong> (password, PIN), <strong>something you have</strong> (phone, token, smartcard), <strong>something you are</strong> (fingerprint, face). True MFA requires factors from <em>different</em> categories — two passwords isn't MFA."],
+    ["What is Kerberoasting?","An AD attack where an authenticated user requests <strong>Kerberos service tickets (TGS) for service accounts</strong> and cracks them <em>offline</em> to recover the service account password. Service accounts often have weak passwords and high privilege, making them prime targets. Defense: long random passwords + gMSA."],
+    ["What is Pass-the-Hash?","Reusing a stolen <strong>NTLM password hash to authenticate without ever knowing the plaintext password</strong>. Because Windows accepts the hash directly, the attacker moves laterally as the victim. Defenses: limit admin logon scope, Credential Guard, disable NTLM where possible."],
+    ["What is a Golden Ticket attack?","After compromising the domain's <strong>KRBTGT account hash</strong>, an attacker forges arbitrary, long-lived Kerberos TGTs — effectively becoming any user, including Domain Admin, at will. It's near-total domain compromise; recovery requires rotating the KRBTGT password twice."],
+    ["What is password spraying and why does it evade lockout?","Trying <strong>one common password against many accounts</strong> (instead of many passwords against one). Because each account sees only one or two attempts, it stays under account-lockout thresholds — defeating the control that stops classic brute force."],
+    ["What is MFA fatigue (push bombing)?","Spamming a user with <strong>repeated MFA push approval prompts</strong> until they tap 'approve' out of annoyance or confusion. Defeated by number-matching MFA, push throttling, and user training. It's how several major 2022–23 breaches bypassed MFA."],
+    ["What is Conditional Access in Entra ID?","Policies that <strong>gate authentication on context</strong> — device compliance, location, sign-in risk, app sensitivity. Example: 'allow access to clinical apps only from managed, compliant devices.' It enforces zero-trust principles at the identity layer."],
+    ["Why is SSO both a strength and a risk?","<strong>One login unlocks many apps</strong> — great UX and fewer passwords to phish. But a compromised SSO identity becomes a master key to everything it federates. That's why SSO accounts demand the strongest MFA and Conditional Access."]
+  ],
+  scenarios:[
+    {
+      sit:"A clinical user's account triggers an Entra ID 'impossible travel' risk alert: a successful login from Nashville at 9:02 AM and another from Eastern Europe at 9:14 AM, both passing MFA.",
+      ask:"What's the most likely explanation and first action?",
+      opts:[
+        "User is traveling; dismiss the alert",
+        "Likely token theft or MFA-fatigue compromise — revoke sessions, force re-auth, investigate",
+        "The MFA system is broken; disable MFA temporarily",
+        "Just reset the password and move on"
+      ],
+      right:1,
+      expl:"<b>Both logins passed MFA, yet they're geographically impossible — that points to session/token theft or a successful MFA-fatigue approval, not a normal sign-in.</b> Revoke active sessions and refresh tokens (a password reset alone won't kill a stolen session token), force re-authentication, and investigate the second location's activity. Dismissing it ignores a probable active account takeover."
+    },
+    {
+      sit:"During an AD review you find a service account named svc-backup that's a member of Domain Admins, has a password set in 2019, and a Service Principal Name (SPN) registered.",
+      ask:"What's the primary risk here?",
+      opts:[
+        "None — service accounts are supposed to have high privilege",
+        "It's a prime Kerberoasting target: an SPN-registered, over-privileged account with an old, likely weak password",
+        "The password just needs to be reset every 90 days",
+        "It should be deleted immediately during business hours"
+      ],
+      right:1,
+      expl:"<b>This is the perfect Kerberoasting victim.</b> The SPN means any authenticated user can request its Kerberos ticket and crack it offline; the 2019 password is likely weak and crackable; and Domain Admin membership means cracking it yields full domain compromise. Fix: enforce a long random password (or convert to a gMSA) and strip it down to least privilege — not a casual 90-day reset, and not a blind business-hours deletion that could break backups."
+    }
+  ]
+},
+{
+  id:"gov", name:"Frameworks, ISO & Architecture", tag:"GRC",
+  blurb:"Regulatory frameworks for security architecture and ISO standards: NIST, ISO 27001, HIPAA, PCI, and how compliance maps to controls.",
+  brief:{
+    title:"Frameworks, ISO & Security Architecture",
+    sub:"NIST CSF · ISO 27001 · HIPAA · PCI",
+    body:[
+      ["p","<strong>Frameworks turn 'be secure' into a checklist you can audit.</strong> For a SOC analyst at a medical center, the four that matter most: <code>NIST CSF</code> (functions), <code>ISO 27001</code> (certifiable ISMS), <code>HIPAA</code> (health data), and <code>PCI-DSS</code> (cardholder data). They overlap heavily — implement controls once, map them to many."],
+      ["mm","Compliance is the floor, not the ceiling. 'We passed the audit' and 'we're secure' are different sentences. Frameworks tell you the minimum, not the finish line.","FRAMING"],
+      ["list",[
+        ["NIST CSF","Five functions: <em>Identify, Protect, Detect, Respond, Recover</em> (CSF 2.0 adds <em>Govern</em>). The mental model the whole industry uses to organize a security program."],
+        ["ISO 27001","International standard for an Information Security Management System (ISMS). Certifiable by audit; Annex A lists the control catalog. Proves security to customers/partners."],
+        ["HIPAA","US health-data law. The <em>Security Rule</em> mandates administrative, physical, and technical safeguards for ePHI. Directly governs VUMC-style clinical environments."],
+        ["PCI-DSS","Contractual standard for anyone handling payment cards. Prescriptive (encrypt cardholder data, segment the CDE, etc.)."]
+      ]],
+      ["p","<strong>Security architecture is where frameworks become design.</strong> Defense in depth (layered controls), least privilege, zero trust ('never trust, always verify'), and network segmentation are the architectural principles a framework asks you to implement. A regulator says <em>what</em>; architecture decides <em>how</em>."],
+      ["p","<strong>HIPAA specifics worth knowing:</strong> ePHI = electronic protected health information. The Security Rule's three safeguard categories — <em>administrative</em> (policies, training, risk analysis), <em>physical</em> (facility access, device controls), <em>technical</em> (access control, audit logs, encryption). Breaches over 500 records trigger mandatory reporting."],
+      ["mm","Risk analysis is the root requirement. Nearly every framework starts by demanding you identify and assess risk — because you can't protect what you haven't inventoried and prioritized.","COMMON CORE"]
+    ]
+  },
+  cards:[
+    ["Name the five (or six) NIST Cybersecurity Framework functions.","<strong>Identify, Protect, Detect, Respond, Recover</strong> — and CSF 2.0 added <strong>Govern</strong> as a sixth, wrapping the others. It's the industry-standard model for structuring an entire security program at a glance."],
+    ["What is ISO 27001 and what makes it different from NIST CSF?","ISO 27001 is the <strong>international standard for an Information Security Management System (ISMS) and is certifiable by third-party audit</strong>. NIST CSF is a voluntary framework, not a certification. ISO 27001 lets you <em>prove</em> security posture to partners; CSF helps you <em>organize</em> it."],
+    ["What does the HIPAA Security Rule require? Name the three safeguard categories.","Protection of <strong>ePHI</strong> via <strong>administrative</strong> (policies, training, risk analysis), <strong>physical</strong> (facility/device access), and <strong>technical</strong> (access controls, audit logs, encryption) safeguards. This rule directly governs clinical environments like a medical center."],
+    ["What is PCI-DSS and who must comply?","The <strong>Payment Card Industry Data Security Standard</strong> — a contractual (not legal) requirement for <em>any</em> organization that stores, processes, or transmits cardholder data. It's prescriptive: encrypt card data, segment the cardholder data environment, restrict access, log everything."],
+    ["What does 'compliance is the floor, not the ceiling' mean?","Passing an audit proves you met a <strong>minimum baseline</strong> of controls on a given date — not that you're actually secure. Attackers don't care about your audit status. Treat frameworks as the starting point, then exceed them where your real risk demands."],
+    ["Define defense in depth, least privilege, and zero trust.","<strong>Defense in depth</strong> = layered, overlapping controls so one failure isn't fatal. <strong>Least privilege</strong> = give the minimum access needed. <strong>Zero trust</strong> = 'never trust, always verify' — authenticate and authorize every request regardless of network location."],
+    ["Why is risk analysis the common root of most frameworks?","Because <strong>you can't protect what you haven't identified and prioritized</strong>. NIST, ISO 27001, and HIPAA all begin by mandating a risk assessment — it drives where you spend limited security resources. Controls without risk analysis are guesswork."],
+    ["What is network segmentation and why do frameworks demand it?","Dividing a network into <strong>isolated zones</strong> (e.g. clinical devices separate from guest WiFi, cardholder data environment walled off) so a breach in one zone can't freely reach others. It limits blast radius and is explicitly required by PCI-DSS and recommended by HIPAA."]
+  ],
+  scenarios:[
+    {
+      sit:"VUMC passed its annual HIPAA audit with zero findings. Three months later, an unpatched VPN appliance is exploited and 600 patient records are accessed by an attacker.",
+      ask:"Which statement is correct?",
+      opts:[
+        "The audit was wrong — it should have prevented this",
+        "Compliance is a point-in-time baseline, not continuous security; passing the audit didn't make the org breach-proof, and 600 records triggers mandatory breach reporting",
+        "HIPAA doesn't apply since it was a VPN, not a database",
+        "No reporting is needed if the audit was clean"
+      ],
+      right:1,
+      expl:"<b>Compliance is the floor, not the ceiling — and it's a snapshot.</b> A clean audit means controls looked adequate <em>on audit day</em>; it can't prevent a new unpatched vuln months later. HIPAA applies to any ePHI exposure regardless of the system involved, and a breach affecting 500+ records triggers <em>mandatory</em> notification to HHS, affected individuals, and (for 500+) the media. This is why continuous vuln management matters more than annual audits."
+    },
+    {
+      sit:"You're designing access for a new clinical application. A manager requests that all 40 floor nurses get the same admin-level role 'to keep things simple.'",
+      ask:"Which framework principle should you cite to push back?",
+      opts:[
+        "Defense in depth — add more firewalls",
+        "Least privilege — grant the minimum access each role actually needs, not blanket admin",
+        "Zero trust — block everyone by default",
+        "It's fine; simplicity outweighs the principle"
+      ],
+      right:1,
+      expl:"<b>Least privilege.</b> Blanket admin for 40 users massively expands the attack surface — any one compromised nurse account becomes an admin foothold, and it violates HIPAA's access-control safeguard (minimum-necessary access to ePHI). Design role-based access (RBAC) scoped to actual job function. 'Keep it simple' is a real usability concern, but the answer is well-designed roles, not universal admin."
+    }
+  ]
+}
+];
+
+/* ================= STATE & SRS ENGINE ================= */
+// Flatten all cards with stable ids for spaced repetition (in-memory Leitner)
+const ALLCARDS = [];
+DOMAINS.forEach(d => d.cards.forEach((c,i)=>{
+  ALLCARDS.push({ id:d.id+"-c"+i, dom:d.id, domName:d.name, tag:d.tag, q:c[0], a:c[1], box:1, due:0 });
+}));
+const ALLSCEN = [];
+DOMAINS.forEach(d => d.scenarios.forEach((s,i)=>{
+  ALLSCEN.push({ id:d.id+"-s"+i, dom:d.id, domName:d.name, tag:d.tag, ...s });
+}));
+
+const S = {
+  view:"home",
+  domFilter:"all",
+  // drill
+  queue:[], qi:0, revealed:false, sessionDone:0, tick:0,
+  // scenario
+  scenList:[], sci:0, answered:false, picked:-1,
+  // mastery: per-card box (1-4). box4 = mastered
+  mastery:{}, scenSeen:{}, scenRight:{}
+};
+ALLCARDS.forEach(c=>S.mastery[c.id]={box:1,seen:0,right:0});
+
+// Leitner intervals by box (in "ticks" — each grade advances the clock)
+function gradeCard(id, grade){
+  const m = S.mastery[id];
+  m.seen++;
+  if(grade>=3){ m.box = Math.min(4, m.box + (grade===4?2:1)); m.right++; }
+  else if(grade===2){ /* hold */ }
+  else { m.box = 1; } // again -> reset
+}
+function domStats(domId){
+  const cards = ALLCARDS.filter(c=>c.dom===domId);
+  let mastered=0, seen=0;
+  cards.forEach(c=>{ const m=S.mastery[c.id]; if(m.box>=4)mastered++; if(m.seen>0)seen++; });
+  return { total:cards.length, mastered, seen, pct: Math.round(mastered/cards.length*100) };
+}
+function overallPct(){
+  let mastered=0; ALLCARDS.forEach(c=>{ if(S.mastery[c.id].box>=4)mastered++; });
+  return Math.round(mastered/ALLCARDS.length*100);
+}
+function dueCount(){
+  // "due" = box < 4 OR never seen, within current filter
+  return pool().filter(c=>S.mastery[c.id].box<4).length;
+}
+function pool(){
+  return S.domFilter==="all" ? ALLCARDS : ALLCARDS.filter(c=>c.dom===S.domFilter);
+}
+
+/* ================= QUEUE BUILDER ================= */
+function buildQueue(){
+  // Weighted: lower box = more likely / appears first. Never-seen first, then box1, box2, box3.
+  const p = pool().slice();
+  // sort: unseen & low box to front, with light shuffle within tiers
+  const tier = c => { const m=S.mastery[c.id]; if(m.seen===0) return 0; return m.box; };
+  p.sort((a,b)=>{
+    const ta=tier(a), tb=tier(b);
+    if(ta!==tb) return ta-tb;
+    return Math.random()-0.5;
+  });
+  // cap session at 12 for focus
+  S.queue = p.filter(c=>S.mastery[c.id].box<4).slice(0,12);
+  if(S.queue.length===0) S.queue = p.slice(0,12); // all mastered -> review anyway
+  S.qi=0; S.revealed=false; S.sessionDone=0;
+}
+
+/* ================= TOAST ================= */
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1900);
+}
+
+/* ================= RENDER: RAIL ================= */
+const NAVITEMS=[["home","Command","H"],["drill","Recall Drill","D"],["scenario","Scenarios","S"],["brief","Field Briefs","B"]];
+function renderNav(){
+  document.getElementById('nav').innerHTML = NAVITEMS.map(n=>
+    `<button class="${S.view===n[0]?'on':''}" data-nav="${n[0]}">${n[1]}<span class="k">${n[2]}</span></button>`
+  ).join('');
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ go(b.dataset.nav); });
+}
+function renderDList(){
+  const el=document.getElementById('dlist');
+  el.innerHTML = DOMAINS.map(d=>{
+    const st=domStats(d.id);
+    const on = S.domFilter===d.id;
+    return `<button data-dom="${d.id}" class="${on?'on':''}">
+      <span class="dot"></span>
+      <span class="nm">${d.name}</span>
+      <span class="pc">${st.pct}%</span>
+    </button>
+    <div class="dbar"><i style="transform:scaleX(${st.mastered/st.total})"></i></div>`;
+  }).join('');
+  el.querySelectorAll('[data-dom]').forEach(b=>b.onclick=()=>{
+    S.domFilter = S.domFilter===b.dataset.dom ? "all" : b.dataset.dom;
+    if(S.view==='home') renderHome(); else if(S.view==='brief') renderBrief();
+    renderDList();
+    toast(S.domFilter==="all"?"Filter cleared · all domains":"Focus: "+DOMAINS.find(d=>d.id===b.dataset.dom).tag);
+  });
+}
+
+/* ================= RENDER: HOME ================= */
+function renderHome(){
+  const main=document.getElementById('main');
+  const due=dueCount();
+  const total=pool().length;
+  const mastered=total-due;
+  const op=overallPct();
+  const hour=new Date().getHours();
+  const salut = hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+  main.innerHTML=`
+    <div class="statrip">
+      <div>
+        <div class="lbl">Operator</div>
+        <div class="greet">${salut}, <em>Chance</em>.<br>${due>0?`${due} cards in the active queue.`:`Queue clear. Run a review pass.`}</div>
+      </div>
+      <div><div class="lbl">Mastery</div><div class="val">${op}<span style="font-size:15px;color:var(--txt3)">%</span></div><div class="sub">${mastered}/${total} locked in</div></div>
+      <div><div class="lbl">Due now</div><div class="val">${due}</div><div class="sub">spaced repetition</div></div>
+      <div><div class="lbl">Domains</div><div class="val">${DOMAINS.length}</div><div class="sub">from the listing</div></div>
+    </div>
+
+    <div class="shead"><h2>Curriculum</h2><span class="mono">${DOMAINS.length} domains · ${ALLCARDS.length} recall · ${ALLSCEN.length} scenarios</span></div>
+    <div id="drows"></div>
+
+    <div style="margin-top:8px">
+      <button class="cta" id="startDrill">Start recall drill<span class="k">D</span></button>
+      <button class="ghost" id="startScen">Run scenarios</button>
+    </div>
+
+    <div class="utils">
+      <button id="exportBtn">Export progress</button>
+      <label for="importFile">Import</label>
+      <button id="resetBtn">Reset mastery</button>
+      <span class="sp"></span>
+      <span class="sig">DARK<span>FIRE</span> · Faith · Technology · Protection</span>
+    </div>
+  `;
+  const dr=document.getElementById('drows');
+  dr.innerHTML = DOMAINS.map((d,i)=>{
+    const st=domStats(d.id);
+    return `<div class="drow" data-godom="${d.id}">
+      <span class="idx mono">0${i+1}</span>
+      <div><div class="ttl">${d.name}</div><div class="meta">${d.cards.length} cards · ${d.scenarios.length} scenarios · ${st.mastered} mastered</div></div>
+      <div class="barwrap"><i style="transform:scaleX(${st.mastered/st.total})"></i></div>
+      <div class="pct mono">${st.pct}%</div>
+      <svg class="arr" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>`;
+  }).join('');
+  dr.querySelectorAll('[data-godom]').forEach(r=>r.onclick=()=>{
+    S.domFilter=r.dataset.godom; renderDList(); go('brief');
+  });
+  document.getElementById('startDrill').onclick=()=>go('drill');
+  document.getElementById('startScen').onclick=()=>go('scenario');
+  document.getElementById('exportBtn').onclick=exportProgress;
+  document.getElementById('resetBtn').onclick=resetMastery;
+  // animate bars
+  requestAnimationFrame(()=>{});
+}
+
+/* ================= RENDER: DRILL ================= */
+function renderDrill(){
+  const main=document.getElementById('main');
+  if(S.queue.length===0) buildQueue();
+  if(S.qi>=S.queue.length){ return renderDrillDone(); }
+  const card=S.queue[S.qi];
+  const m=S.mastery[card.id];
+  const boxLabel=["","Learning","Familiar","Strong","Mastered"][m.box];
+  main.innerHTML=`
+    <div class="drillwrap">
+      <div class="drillbar">
+        <span>Recall Drill ${S.domFilter!=="all"?"· "+DOMAINS.find(d=>d.id===S.domFilter).tag:""}</span>
+        <span><b>${S.qi+1}</b> / ${S.queue.length} &nbsp;·&nbsp; box ${m.box} ${boxLabel}</span>
+      </div>
+      <div class="qprog"><i style="transform:scaleX(${S.qi/S.queue.length})"></i></div>
+      <div class="card" id="cardEl">
+        <div class="tag">${card.domName}</div>
+        <div class="q">${card.q}</div>
+        ${S.revealed?`<div class="a">${card.a}</div>`:``}
+        ${!S.revealed?`<button class="reveal" id="revealBtn">Reveal answer<span class="k">SPACE</span></button>`:``}
+        ${S.revealed?`<div class="grades">
+          <button data-grade="1"><div class="g">Again</div><div class="t">reset</div></button>
+          <button data-grade="2"><div class="g">Hard</div><div class="t">hold</div></button>
+          <button data-grade="3"><div class="g">Good</div><div class="t">advance</div></button>
+          <button data-grade="4"><div class="g">Easy</div><div class="t">skip ahead</div></button>
+        </div>`:``}
+      </div>
+      <div class="utils" style="margin-top:40px">
+        <button id="endDrill">End session</button>
+        <span class="sp"></span>
+        <span class="sig">${S.sessionDone} graded this session</span>
+      </div>
+    </div>`;
+  if(!S.revealed){
+    document.getElementById('revealBtn').onclick=reveal;
+  } else {
+    document.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>grade(parseInt(b.dataset.grade)));
+  }
+  document.getElementById('endDrill').onclick=()=>go('home');
+}
+function reveal(){ S.revealed=true; renderDrill(); }
+function grade(g){
+  const card=S.queue[S.qi];
+  gradeCard(card.id,g);
+  S.sessionDone++;
+  // "Again" re-queues the card near the end of this session
+  if(g===1){ S.queue.push({...card}); }
+  S.qi++; S.revealed=false;
+  renderDList();
+  renderDrill();
+}
+function renderDrillDone(){
+  const main=document.getElementById('main');
+  const op=overallPct();
+  main.innerHTML=`
+    <div class="empty">
+      <span class="mono">Session complete</span>
+      <div class="big">Queue cleared. <em>${S.sessionDone} cards</em> graded.</div>
+      <p>Overall mastery is now <span class="acc mono">${op}%</span>. Spaced repetition works on the forgetting curve — the cards you graded "Again" or "Hard" will resurface sooner. Come back tomorrow and run another pass; that spacing is what moves knowledge into long-term memory.</p>
+      <div style="margin-top:8px">
+        <button class="cta" id="againBtn">New drill<span class="k">D</span></button>
+        <button class="ghost" id="toScen">Try scenarios</button>
+        <button class="ghost" id="homeBtn">Command</button>
+      </div>
+    </div>`;
+  document.getElementById('againBtn').onclick=()=>{ buildQueue(); renderDrill(); };
+  document.getElementById('toScen').onclick=()=>go('scenario');
+  document.getElementById('homeBtn').onclick=()=>go('home');
+}
+
+/* ================= RENDER: SCENARIOS ================= */
+function buildScen(){
+  S.scenList = (S.domFilter==="all"?ALLSCEN:ALLSCEN.filter(s=>s.dom===S.domFilter)).slice();
+  S.scenList.sort(()=>Math.random()-0.5);
+  S.sci=0; S.answered=false; S.picked=-1;
+}
+function renderScenario(){
+  const main=document.getElementById('main');
+  if(S.scenList.length===0) buildScen();
+  if(S.sci>=S.scenList.length) return renderScenDone();
+  const sc=S.scenList[S.sci];
+  main.innerHTML=`
+    <div class="drillbar" style="max-width:680px">
+      <span>Scenario Triage ${S.domFilter!=="all"?"· "+DOMAINS.find(d=>d.id===S.domFilter).tag:""}</span>
+      <span><b>${S.sci+1}</b> / ${S.scenList.length}</span>
+    </div>
+    <div class="qprog" style="max-width:680px"><i style="transform:scaleX(${S.sci/S.scenList.length})"></i></div>
+    <div class="scen">
+      <div class="tag mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:30px">${sc.domName}</div>
+      <div class="sit">${sc.sit}</div>
+      <div class="ask">${sc.ask}</div>
+      <div class="opts" id="opts">
+        ${sc.opts.map((o,i)=>{
+          let cls='';
+          if(S.answered){ if(i===sc.right)cls='right'; else if(i===S.picked)cls='wrong'; }
+          return `<button data-opt="${i}" class="${cls}" ${S.answered?'disabled':''}>
+            <span class="ltr">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`;
+        }).join('')}
+      </div>
+      ${S.answered?`<div class="expl"><span class="vh">${S.picked===sc.right?"Correct — here's why":"Not quite — here's the reasoning"}</span>${sc.expl}</div>
+        <div style="margin-top:28px">
+          <button class="cta" id="nextScen">${S.sci+1>=S.scenList.length?'Finish':'Next scenario'}</button>
+          <button class="ghost" id="endScen">End</button>
+        </div>`:``}
+    </div>`;
+  if(!S.answered){
+    document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>answerScen(parseInt(b.dataset.opt)));
+  } else {
+    document.getElementById('nextScen').onclick=()=>{ S.sci++; S.answered=false; S.picked=-1; renderScenario(); };
+    document.getElementById('endScen').onclick=()=>go('home');
+  }
+}
+function answerScen(i){
+  const sc=S.scenList[S.sci];
+  S.picked=i; S.answered=true;
+  S.scenSeen[sc.id]=true;
+  if(i===sc.right){ S.scenRight[sc.id]=true; toast("Correct judgement"); }
+  else toast("Review the reasoning");
+  renderScenario();
+}
+function renderScenDone(){
+  const main=document.getElementById('main');
+  const seen=Object.keys(S.scenSeen).length;
+  const right=Object.keys(S.scenRight).length;
+  main.innerHTML=`
+    <div class="empty">
+      <span class="mono">Triage complete</span>
+      <div class="big">You called <em>${right} of ${S.scenList.length}</em> correctly.</div>
+      <p>Scenarios train judgement, not recall — the thing interviewers actually probe. Re-running them in a different order forces you to reason from the situation rather than memorize the answer position. The explanations are the real payload; reread the ones you missed.</p>
+      <div style="margin-top:8px">
+        <button class="cta" id="reScen">Shuffle & repeat</button>
+        <button class="ghost" id="toDrill">Recall drill</button>
+        <button class="ghost" id="homeB">Command</button>
+      </div>
+    </div>`;
+  document.getElementById('reScen').onclick=()=>{ buildScen(); renderScenario(); };
+  document.getElementById('toDrill').onclick=()=>go('drill');
+  document.getElementById('homeB').onclick=()=>go('home');
+}
+
+/* ================= RENDER: BRIEFS ================= */
+function renderBrief(){
+  const main=document.getElementById('main');
+  const list = S.domFilter==="all"?DOMAINS:DOMAINS.filter(d=>d.id===S.domFilter);
+  main.innerHTML=`
+    <div class="shead"><h2>Field Briefs</h2><span class="mono">${list.length} of ${DOMAINS.length} domains</span></div>
+    <div class="chips" id="chips">
+      <button class="${S.domFilter==='all'?'on':''}" data-chip="all">ALL</button>
+      ${DOMAINS.map(d=>`<button class="${S.domFilter===d.id?'on':''}" data-chip="${d.id}">${d.tag}</button>`).join('')}
+    </div>
+    <div id="briefBody"></div>
+  `;
+  document.getElementById('briefBody').innerHTML = list.map(d=>renderBriefBody(d.brief)).join('<div style="height:8px;border-bottom:1px solid var(--line);margin:36px 0"></div>');
+  document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{
+    S.domFilter=b.dataset.chip; renderBrief(); renderDList();
+  });
+}
+function renderBriefBody(b){
+  let html=`<div class="brief"><h2>${b.title}</h2><div class="sub">${b.sub}</div>`;
+  b.body.forEach(blk=>{
+    if(blk[0]==='p') html+=`<p>${blk[1]}</p>`;
+    else if(blk[0]==='mm') html+=`<div class="mm"><span class="vh">${blk[2]}</span>${blk[1]}</div>`;
+    else if(blk[0]==='list'){
+      html+=`<ul>`+blk[1].map(li=>`<li><span class="n">›</span><span><b>${li[0]}</b> — ${li[1]}</span></li>`).join('')+`</ul>`;
+    }
+  });
+  html+=`</div>`;
+  return html;
+}
+
+/* ================= NAV / ROUTER ================= */
+function go(v){
+  S.view=v;
+  if(v==='drill'){ if(S.queue.length===0||S.qi>=S.queue.length) buildQueue(); }
+  if(v==='scenario'){ buildScen(); }
+  renderNav();
+  render();
+  document.querySelector('.main').scrollTop=0;
+  window.scrollTo(0,0);
+}
+function render(){
+  if(S.view==='home') renderHome();
+  else if(S.view==='drill') renderDrill();
+  else if(S.view==='scenario') renderScenario();
+  else if(S.view==='brief') renderBrief();
+}
+
+/* ================= EXPORT / IMPORT / RESET ================= */
+function exportProgress(){
+  const data={ mastery:S.mastery, scenSeen:S.scenSeen, scenRight:S.scenRight, ts:Date.now() };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='fieldcraft-progress.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast("Progress exported");
+}
+document.getElementById('importFile').onchange=(e)=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.mastery) Object.assign(S.mastery,d.mastery);
+      if(d.scenSeen) S.scenSeen=d.scenSeen;
+      if(d.scenRight) S.scenRight=d.scenRight;
+      renderDList(); render();
+      toast("Progress imported");
+    }catch(err){ toast("Import failed — bad file"); }
+  };
+  r.readAsText(f);
+};
+function resetMastery(){
+  ALLCARDS.forEach(c=>S.mastery[c.id]={box:1,seen:0,right:0});
+  S.scenSeen={}; S.scenRight={};
+  renderDList(); render(); toast("Mastery reset");
+}
+
+/* ================= KEYBOARD ================= */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  const k=e.key.toLowerCase();
+  if(k==='h') go('home');
+  else if(k==='d') go('drill');
+  else if(k==='s'&&S.view!=='drill') go('scenario');
+  else if(k==='b') go('brief');
+  else if(S.view==='drill'){
+    if(e.code==='Space'){ e.preventDefault(); if(!S.revealed) reveal(); }
+    else if(S.revealed && ['1','2','3','4'].includes(k)) grade(parseInt(k));
+  }
+  else if(S.view==='scenario' && !S.answered){
+    const n=parseInt(k);
+    if(n>=1&&n<=4){ const sc=S.scenList[S.sci]; if(sc&&n<=sc.opts.length) answerScen(n-1); }
+  }
+});
+
+/* ================= BOOT ================= */
+renderNav();
+renderDList();
+renderHome();
+</script>
+</body>
+</html>
